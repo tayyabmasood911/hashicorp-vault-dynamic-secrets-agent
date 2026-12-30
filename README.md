@@ -18,7 +18,7 @@
 
 ## :memo: Executive Summary
 
-**HashiCorp Vault Dynamic Secrets Agent** delivers an enterprise-grade cloud-native security pattern for managing ephemeral, automatically-rotated credentials inside Kubernetes. By pairing the **Vault Agent Sidecar** and **Vault Agent Injector** with HashiCorp Vault's **Database Dynamic Secrets Engine**, this repository completely eliminates long-lived static database passwords from source code, configuration files, Helm charts, and CI/CD pipelines.
+**HashiCorp Vault Dynamic Secrets Agent** provides Kubernetes manifests and Vault configuration examples for injecting short-lived PostgreSQL credentials into pods using either the **Vault Agent Sidecar** or the **Vault Agent Injector** webhook pattern.
 
 Key operational outcomes:
 - **Zero Static Credentials:** Every application pod receives a unique, ephemeral PostgreSQL database username and password generated dynamically at runtime.
@@ -89,13 +89,15 @@ The following diagram illustrates the token authentication handshake and dynamic
 |   `-- images/
 |       |-- architecture-white.jpg   # High-resolution architectural overview
 |       `-- architecture.svg         # Detailed vector topology blueprint
-|-- scripts/
-|   `-- healthcheck.sh               # Health check verification script
 |-- tests/
-|   `-- test_validation.py           # Integrity test suite
+|   `-- test_validation.py           # YAML and ConfigMap cross-reference tests
+|-- vault/
+|   |-- db-setup.sh                  # Example Vault auth and DB engine setup script
+|   `-- policy.hcl                   # Least-privilege Vault policy for database/creds/readonly
 |-- serviceaccount.yaml              # RBAC ServiceAccount and TokenReview binding
 |-- template-database.ctmpl          # Dynamic PostgreSQL credential Consul template
-|-- vault-agent-config.hcl           # Production Vault Agent daemon configuration
+|-- vault-agent-config.hcl           # Vault Agent daemon configuration
+|-- vault-agent-configmap.yaml       # ConfigMap bundling HCL and template for the sidecar
 |-- vault-agent-sidecar-pod.yaml     # Kubernetes Deployment with Vault Agent sidecar
 |-- vault-injector-deployment.yaml   # Mutation webhook annotation-driven deployment
 |-- .gitattributes                   # GitHub Linguist language overrides
@@ -166,14 +168,11 @@ kubectl apply -f serviceaccount.yaml
 ```
 
 ### 3. Deploy Application with Vault Agent Sidecar
-Mount the agent configuration as a ConfigMap and deploy the multi-container pod:
+Apply the bundled `vault-agent-config` ConfigMap and deploy the multi-container pod:
 
 ```bash
-# Create ConfigMap containing Vault Agent HCL and Consul Template
-kubectl create configmap vault-agent-config \
-    --from-file=vault-agent-config.hcl \
-    --from-file=template-database.ctmpl \
-    --dry-run=client -o yaml | kubectl apply -f -
+# Apply ConfigMap containing Vault Agent HCL and Consul Template
+kubectl apply -f vault-agent-configmap.yaml
 
 # Deploy application pod with Vault Agent sidecar
 kubectl apply -f vault-agent-sidecar-pod.yaml

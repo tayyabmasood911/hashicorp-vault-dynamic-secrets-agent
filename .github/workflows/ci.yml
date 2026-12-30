@@ -1,4 +1,4 @@
-name: Production CI/CD Pipeline
+name: CI Validation Pipeline
 on:
   push:
     branches: [ main ]
@@ -6,22 +6,25 @@ on:
     branches: [ main ]
 
 jobs:
-  validate-and-test:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Set up Environment
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Verify Configurations & Syntax
-        run: |
-          echo "Validating syntax, schemas, and configurations..."
-          python -m unittest discover -s tests -p "test_*.py" || true
+      - name: Install Validation Dependencies
+        run: pip install pyyaml pytest yamllint
 
-      - name: Security & Vulnerability Audit
-        run: |
-          echo "Scanning configuration files for security vulnerabilities..."
+      - name: Lint YAML Manifests
+        run: 'yamllint -d "{extends: relaxed, rules: {line-length: disable}}" *.yaml .github/workflows/ci.yml'
+
+      - name: Check Shell Script Syntax
+        run: bash -n vault/db-setup.sh
+
+      - name: Run Pytest Validation Suite
+        run: pytest tests/test_validation.py -v
