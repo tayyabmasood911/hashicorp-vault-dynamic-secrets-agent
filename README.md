@@ -6,7 +6,6 @@
 
 <div align="center">
 
-[![Status](https://img.shields.io/badge/status-production--ready-brightgreen?style=for-the-badge&logo=git)]()
 [![Domain](https://img.shields.io/badge/domain-Kubernetes--and--Vault--Security-blueviolet?style=for-the-badge)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge&logo=github)](https://github.com/tayyabmasood911/hashicorp-vault-dynamic-secrets-agent/pulls)
